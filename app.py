@@ -111,6 +111,6 @@ except Exception as exc:
 
 st.divider()
 st.caption(
-    "DRAIN OUT (SIH26085 • TECH SPRINTS) is an educational software prototype. "
+    "DRAIN OUT (TECH SPRINTS) is an educational software prototype. "
     "All telemetry, GIS locations, and ML/heuristic risk scores are simulated demonstrations—not validated operational flood warnings."
 )
