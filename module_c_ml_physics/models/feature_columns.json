@@ -1,0 +1,23 @@
+{
+  "features": [
+    "rainfall_mm_hr",
+    "duration_min",
+    "elevation_m",
+    "catchment_area_m2",
+    "runoff_coeff_c",
+    "surface_storage_area_m2",
+    "is_outfall",
+    "upstream_area_m2",
+    "nominal_out_cap_m3s",
+    "effective_out_cap_m3s",
+    "eff_in_cap_m3s",
+    "max_out_blockage",
+    "avg_in_blockage",
+    "upstream_max_blockage",
+    "upstream_avg_blockage",
+    "est_gross_inflow_m3s",
+    "est_demand_cap_ratio",
+    "est_excess_depth_cm"
+  ],
+  "inundation_threshold_cm": 25.0
+}
