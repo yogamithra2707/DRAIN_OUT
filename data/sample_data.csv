@@ -1,0 +1,4 @@
+timestamp,rainfall_mm_hr,water_level_cm,drain_capacity_percent
+2026-12-13T10:00:00,22,45,80
+2026-12-13T10:05:00,28,49,75
+2026-12-13T10:10:00,35,56,70
