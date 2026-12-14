@@ -1,6 +1,6 @@
 # DRAIN OUT – Urban Flood Nowcasting & Drainage Intelligence
 
-**Team:** TECH SPRINTS  
+**Team:** HYDROSYNC  
 **Hackforge Problem Statement:**  Urban Flood Nowcasting System (Drainage and Rainfall Coupling)
 
 ## Overview
