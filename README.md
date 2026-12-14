@@ -67,4 +67,4 @@ DRAIN-OUT/
 5. Integrate role-based municipal dispatch and CAP-compliant alert workflows.
 
 ## Team
-TECH SPRINTS – Smart India Hackathon 2026
+Hydrosync
