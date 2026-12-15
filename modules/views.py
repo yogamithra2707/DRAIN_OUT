@@ -7,6 +7,12 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from streamlit_folium import st_folium
 
+from modules.velachery_engine import (
+    get_velachery_nodes_and_edges,
+    run_velachery_analysis,
+    build_shap_waterfall_figure,
+    build_shap_top_features_figure,
+)
 from modules.config import ZONES, RISK_COLORS
 from modules.data_simulator import (
     generate_monitoring_data,
@@ -190,7 +196,7 @@ def render_overview(
                 zoom_start=11,
                 tile_style="Dark Navy (CartoDB)",
             )
-            st_folium(gis_map, use_container_width=True, height=340, returned_objects=[])
+            st_folium(gis_map,height=340, returned_objects=[])
         except Exception as exc:
             st.error(f"Could not render GIS preview map: {exc}")
 
@@ -461,7 +467,176 @@ def render_flood_prediction(
         st.plotly_chart(fig_imp, width="stretch")
 
     st.dataframe(fc_df, width="stretch", hide_index=True)
+    _render_velachery_explainable_twin(rainfall)
 
+def _render_velachery_explainable_twin(rainfall: float) -> None:
+    """30-Node Velachery Physics + XGBoost + TreeSHAP Explainable AI Panel."""
+    import folium
+
+    st.markdown("---")
+    st.subheader("3. Velachery 30-Node Digital Twin (Physics + XGBoost + TreeSHAP)")
+    st.caption(
+        "Real 30-junction, 39-conduit Velachery drainage DAG • Street thresholds: "
+        "LOW (<10 cm), MEDIUM (10–25 cm), HIGH (≥25 cm vehicle-impassable)."
+    )
+
+    graph_meta = get_velachery_nodes_and_edges()
+    nodes_list = graph_meta["nodes"]
+    edges_list = graph_meta["edges"]
+
+    node_label_map = {
+        f"{n['node_id']} — {n['name']}"
+        + (" [terrain_fallback]" if n.get("data_source") == "terrain_fallback" else ""): n["node_id"]
+        for n in nodes_list
+    }
+    edge_label_map = {
+        f"{e['edge_id']} ({e['from_node']} → {e['to_node']}, Ø{e['diameter_m']}m)": e["edge_id"]
+        for e in edges_list
+    }
+
+    default_node_idx = next(
+        (i for i, k in enumerate(node_label_map.keys()) if k.startswith("VEL_N09")), 0
+    )
+    default_edge_label = next(
+        (k for k in edge_label_map.keys() if k.startswith("VEL_E14")),
+        list(edge_label_map.keys())[0],
+    )
+
+    c1, c2, c3, c4 = st.columns([1.4, 1.4, 0.9, 1.1])
+    with c1:
+        selected_node_label = st.selectbox(
+            "Inspect Velachery Junction (SHAP)",
+            list(node_label_map.keys()),
+            index=default_node_idx,
+        )
+        selected_node_id = node_label_map[selected_node_label]
+    with c2:
+        blocked_edge_labels = st.multiselect(
+            "Simulate Blocked Conduits",
+            list(edge_label_map.keys()),
+            default=[default_edge_label],
+        )
+        blocked_ids = [edge_label_map[lbl] for lbl in blocked_edge_labels]
+    with c3:
+        blockage_pct = st.slider("Blockage (%)", 10, 100, 85, step=5)
+    with c4:
+        clear_intervention = st.checkbox(
+            "What-If: Clear Blocked Pipes",
+            value=False,
+            help="Simulates emergency desilting/clearing of the selected blocked conduits.",
+        )
+
+    active_blockages = {eid: blockage_pct / 100.0 for eid in blocked_ids}
+    cleared_ids = blocked_ids if clear_intervention else []
+
+    analysis = run_velachery_analysis(
+        rainfall_mm_hr=float(rainfall),
+        duration_min=60,
+        edge_blockages=active_blockages,
+        cleared_edge_ids=cleared_ids,
+        explain_node_id=selected_node_id,
+    )
+
+    # If What-If clearing is toggled on, recompute active state with those pipes cleared
+    effective_blockages = {} if clear_intervention else active_blockages
+    if clear_intervention:
+        active_analysis = run_velachery_analysis(
+            rainfall_mm_hr=float(rainfall),
+            duration_min=60,
+            edge_blockages={},
+            cleared_edge_ids=[],
+            explain_node_id=selected_node_id,
+        )
+    else:
+        active_analysis = analysis
+
+    shap_exp = active_analysis["shap"]
+    phys_nodes = active_analysis["physics"].get("nodes", {})
+
+    high_count = sum(
+        1 for v in phys_nodes.values() if float(v.get("peak_depth_cm", 0.0)) >= 25.0
+    )
+    med_count = sum(
+        1 for v in phys_nodes.values() if 10.0 <= float(v.get("peak_depth_cm", 0.0)) < 25.0
+    )
+    baseline_depth = analysis["shap"]["predicted_depth_cm"]
+    current_depth = shap_exp["predicted_depth_cm"]
+    depth_delta = round(current_depth - baseline_depth, 2)
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric(
+        f"{selected_node_id} Predicted Depth",
+        f"{current_depth:.1f} cm",
+        f"{depth_delta:+.1f} cm after clearing" if clear_intervention else shap_exp["risk_level"],
+        delta_color="inverse" if clear_intervention else "off",
+    )
+    k2.metric("SHAP Baseline Avg", f"{shap_exp['base_depth_cm']:.1f} cm")
+    k3.metric("HIGH Risk Nodes (≥25 cm)", f"{high_count} / {len(nodes_list)}")
+    k4.metric("MEDIUM Risk Nodes (10–25 cm)", f"{med_count} / {len(nodes_list)}")
+
+    # Interactive TreeSHAP Plotly Charts
+    ch_left, ch_right = st.columns(2)
+    with ch_left:
+        st.plotly_chart(build_shap_waterfall_figure(shap_exp), width="stretch")
+    with ch_right:
+        st.plotly_chart(build_shap_top_features_figure(shap_exp, top_n=8), width="stretch")
+
+    # 30-Node Velachery GIS Map + Node Table
+    map_col, tbl_col = st.columns([1.25, 1.0])
+    with map_col:
+        st.markdown("**Velachery 30-Node Micro-Drainage Map**")
+        vmap = folium.Map(location=[12.9795, 80.2210], zoom_start=14, tiles="CartoDB dark_matter")
+        node_coords = {n["node_id"]: (n["lat"], n["lon"]) for n in nodes_list}
+
+        for edge in edges_list:
+            u, v = edge["from_node"], edge["to_node"]
+            if u in node_coords and v in node_coords:
+                is_blk = edge["edge_id"] in effective_blockages
+                folium.PolyLine(
+                    locations=[node_coords[u], node_coords[v]],
+                    color="#ef4444" if is_blk else "#38bdf8",
+                    weight=4 if is_blk else 2,
+                    opacity=0.9 if is_blk else 0.55,
+                    tooltip=f"{edge['edge_id']}: {u} → {v}" + (" [BLOCKED]" if is_blk else ""),
+                ).add_to(vmap)
+
+        table_rows = []
+        for n in nodes_list:
+            nid = n["node_id"]
+            pinfo = phys_nodes.get(nid, {})
+            depth = float(pinfo.get("peak_depth_cm", 0.0))
+            rlevel = "HIGH" if depth >= 25.0 else "MEDIUM" if depth >= 10.0 else "LOW"
+            color = "#ef4444" if rlevel == "HIGH" else "#f59e0b" if rlevel == "MEDIUM" else "#22c55e"
+            is_fallback = n.get("data_source") == "terrain_fallback"
+
+            folium.CircleMarker(
+                location=[n["lat"], n["lon"]],
+                radius=8 if nid == selected_node_id else 6,
+                color="#ffffff" if nid == selected_node_id else color,
+                weight=2,
+                fill=True,
+                fill_color=color,
+                fill_opacity=0.88,
+                tooltip=(
+                    f"{nid} ({n['name']}): {depth:.1f} cm [{rlevel}]"
+                    + (" • terrain_fallback" if is_fallback else "")
+                ),
+            ).add_to(vmap)
+
+            table_rows.append({
+                "Node": nid,
+                "Junction": n["name"],
+                "Depth (cm)": round(depth, 1),
+                "Risk": rlevel,
+                "Source": n.get("data_source", "swd_gis"),
+            })
+
+        st_folium(vmap, width="stretch", height=360, returned_objects=[])
+
+    with tbl_col:
+        st.markdown("**Top Inundated Velachery Junctions**")
+        vel_df = pd.DataFrame(table_rows).sort_values("Depth (cm)", ascending=False)
+        st.dataframe(vel_df, width="stretch", height=360, hide_index=True)
 
 def render_drainage_network(
     zone: str,
@@ -806,5 +981,5 @@ def render_alert_centre(
             data=filtered_df.to_csv(index=False).encode("utf-8"),
             file_name="drain_out_simulated_alerts.csv",
             mime="text/csv",
-            use_container_width=True,
+            width="stretch"
         )

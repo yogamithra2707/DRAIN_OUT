@@ -1,3 +1,4 @@
+import xgboost as xgb
 import json
 import time
 from pathlib import Path
@@ -70,7 +71,79 @@ class DrainOutPredictor:
             "high_risk_count": len(high_risk),
             "nodes": predictions,
         }
+    def explain_node(
+        self,
+        node_id: str,
+        rainfall_mm_hr: float = 55.0,
+        duration_min: int = 60,
+        edge_blockages: dict | None = None,
+    ) -> dict:
+        """Compute exact TreeSHAP flood-depth contributions (in cm) for a Velachery node."""
+        from generate_dataset import extract_feature_rows
 
+        rows = extract_feature_rows(
+            self.graph,
+            self.static_feats,
+            rainfall_mm_hr,
+            duration_min,
+            edge_blockages or {},
+        )
+        df = pd.DataFrame(rows)
+        row_df = df[df["node_id"] == node_id]
+        if row_df.empty:
+            raise ValueError(f"Unknown Velachery node_id: {node_id}")
+
+        X_node = row_df[self.feature_cols]
+        dmat = xgb.DMatrix(X_node, feature_names=self.feature_cols)
+        contribs = self.depth_model.get_booster().predict(dmat, pred_contribs=True)[0]
+
+        shap_by_feature = {
+            feat: float(val) for feat, val in zip(self.feature_cols, contribs[:-1])
+        }
+        base_depth_cm = float(contribs[-1])
+        pred_depth_cm = max(0.0, base_depth_cm + sum(shap_by_feature.values()))
+
+        driver_groups = {
+            "Rainfall & Storm": [
+                "rainfall_mm_hr", "duration_min", "est_gross_inflow_m3s"
+            ],
+            "Drain Capacity & Blockage": [
+                "nominal_out_cap_m3s", "effective_out_cap_m3s", "eff_in_cap_m3s",
+                "max_out_blockage", "est_demand_cap_ratio", "est_excess_depth_cm",
+            ],
+            "Upstream Spillover": [
+                "upstream_area_m2", "avg_in_blockage",
+                "upstream_max_blockage", "upstream_avg_blockage",
+            ],
+            "Terrain & Catchment": [
+                "elevation_m", "catchment_area_m2", "runoff_coeff_c",
+                "surface_storage_area_m2", "is_outfall",
+            ],
+        }
+
+        grouped_cm = {
+            group: round(sum(shap_by_feature.get(f, 0.0) for f in feats), 2)
+            for group, feats in driver_groups.items()
+        }
+
+        risk_level = (
+            "HIGH" if pred_depth_cm >= 25.0
+            else "MEDIUM" if pred_depth_cm >= 10.0
+            else "LOW"
+        )
+
+        return {
+            "node_id": node_id,
+            "name": self.graph.nodes[node_id].get("name", node_id),
+            "risk_level": risk_level,
+            "base_depth_cm": round(base_depth_cm, 2),
+            "predicted_depth_cm": round(pred_depth_cm, 2),
+            "grouped_contributions_cm": grouped_cm,
+            "feature_shap_cm": {
+                k: round(v, 2)
+                for k, v in sorted(shap_by_feature.items(), key=lambda x: abs(x[1]), reverse=True)
+            },
+        }
 
 if __name__ == "__main__":
     predictor = DrainOutPredictor()
