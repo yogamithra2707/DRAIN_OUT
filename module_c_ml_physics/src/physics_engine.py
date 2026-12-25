@@ -148,7 +148,7 @@ def simulate_storm(
 
 
 if __name__ == "__main__":
-    graph = load_drainage_graph(Path("data"))
+    graph = load_drainage_graph(Path(__file__).resolve().parent.parent / "data")
 
     # Test 1: Moderate-heavy rain (45 mm/hr) with clear drains
     clean = simulate_storm(graph, rainfall_mm_hr=45.0, duration_min=60)

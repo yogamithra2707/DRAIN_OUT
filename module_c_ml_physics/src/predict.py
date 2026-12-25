@@ -126,11 +126,7 @@ class DrainOutPredictor:
             for group, feats in driver_groups.items()
         }
 
-        risk_level = (
-            "HIGH" if pred_depth_cm >= 25.0
-            else "MEDIUM" if pred_depth_cm >= 10.0
-            else "LOW"
-        )
+        risk_level = classify_risk(pred_depth_cm)
 
         return {
             "node_id": node_id,

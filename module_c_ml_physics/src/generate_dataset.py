@@ -57,6 +57,10 @@ def extract_feature_rows(
     """Build one ML feature row per node for a given storm + blockage state."""
     rain_m_s = max(0.0, rainfall_mm_hr) / 3_600_000.0
     duration_sec = duration_min * 60.0
+    edge_blockages = {
+        eid: min(max(float(val), 0.0), 0.99)
+        for eid, val in (edge_blockages or {}).items()
+    }
 
     rows = []
     for n in G.nodes():

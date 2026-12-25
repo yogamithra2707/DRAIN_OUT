@@ -68,7 +68,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
 
   /* Main Split Workspace */
   .workspace {{ display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px; align-items: start; }}
-  @media (max-width: 1040px) {{ .workspace {{ grid-template-columns: 1fr; }} }}
+  @media (max-width: 780px) {{ .workspace {{ grid-template-columns: 1fr; }} }}
 
   .card {{
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
@@ -183,7 +183,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
 
 <div class="topbar">
   <div class="brand-wrap">
-    <span class="brand">🌧️ DRAIN OUT • Catchment Grid Model</span>
+    <span class="brand">🌧️ DRAIN OUT • Velachery Digital Twin</span>
     <span id="topStatusPill" class="status-pill">● Normal Operations</span>
   </div>
   <div class="top-stats">
@@ -219,7 +219,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
   <div>
     <div class="card">
       <div class="card-title-row">
-        <div class="card-title">City Catchment Inundation &amp; Street Network (10×10 Simulated Grid)</div>
+        <div class="card-title">Velachery Inundation &amp; Street Network (10×10 IDW from 30-Node DAG)</div>
         <div class="legend">
           <span class="leg-item"><i class="dot" style="background:#0f2744"></i>Safe (&lt;5cm)</span>
           <span class="leg-item"><i class="dot" style="background:#0284c7"></i>Low (5-15)</span>
@@ -267,12 +267,12 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
           <div class="kv-val" id="fcRange">0.0 - 0.0 cm</div>
         </div>
         <div class="kv-box">
-          <div class="kv-lbl">DRAIN-OUT Hybrid ML</div>
+          <div class="kv-lbl">XGB vs Physics Agree</div>
           <div class="kv-val" id="fcMlConf">98.0% conf</div>
-        </div>
+        </div>30-node Velachery Rational/Manning physics + batched XGBoost surrogate active.
       </div>
       <div id="fcNarrative" style="font-size:11px;color:#9fb3d1;margin-top:6px;">
-        Continuous 2D urban hydrology + Scikit-learn correction active.
+        
       </div>
     </div>
 
@@ -291,7 +291,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
 
     <div class="card">
       <div class="sec-hdr">
-        <span class="sec-title">Emergency Safe Navigation (NetworkX)</span>
+        <span class="sec-title">Emergency Safe Navigation (Dijkstra Shortest-Path)</span>
         <button class="tb-btn" onclick="recomputeRoute()">↻ Recalculate</button>
       </div>
       <div class="nav-controls">
@@ -312,8 +312,8 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
 
     <div class="card">
       <div class="sec-hdr">
-        <span class="sec-title">Underground Drainage Tanks</span>
-        <button class="tb-btn" onclick="toggleTankPanel()">Inspect Full Gauges ▾</button>
+        <span class="sec-title">Velachery Trunk Conduits (6 Pipes)</span>
+        <button class="tb-btn" onclick="toggleTankPanel()">Inspect Pipe Gauges ▾</button>
       </div>
       <div id="compactTanks"></div>
     </div>
@@ -325,7 +325,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
       </div>
       <div class="wb-row"><span>Rainwater Inflow</span><b id="wbRain">0.00 m³</b></div>
       <div class="wb-row"><span>Surface Water Storage</span><b id="wbSurf">0.00 m³</b></div>
-      <div class="wb-row"><span>Drain Tank Storage</span><b id="wbDrain">0.00 m³</b></div>
+      <div class="wb-row"><span>Subsurface Retention (N/A)</span><b id="wbDrain">0.00 m³</b></div>
       <div class="wb-row"><span>Conduit Outflow</span><b id="wbOut">0.00 m³</b></div>
       <div class="wb-row"><span>Mass Balance Residual</span><b id="wbRes" class="ok-tag">0.00 m³</b></div>
     </div>
@@ -333,10 +333,10 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
     <div class="card">
       <div class="sec-hdr">
         <span class="sec-title">Field Sensor Stations (Simulated)</span>
-        <span class="mini-badge green">6 ONLINE</span>
+        <span class="mini-badge green">6 NODES</span>
       </div>
       <table class="stn-tbl">
-        <thead><tr><th>ID</th><th>Location</th><th>Level</th><th>Health</th><th>Bias</th></tr></thead>
+        <thead><tr><th>ID</th><th>Location</th><th>Level</th><th>Source</th><th>XGB−Phys</th></tr></thead>
         <tbody id="stationsBody"></tbody>
       </table>
     </div>
@@ -346,7 +346,7 @@ def render_command_centre_html(sim_data: Dict[str, Any], height: int = 940) -> N
 <!-- BOTTOM: Underground Storm Drainage Virtual Storage Tanks -->
 <div id="fullTanksPanel" class="card tanks-panel">
   <div class="card-title-row">
-    <div class="card-title">Underground Storm Drainage Network — Virtual Storage Tanks (D01–D06)</div>
+    <div class="card-title">Velachery Trunk Conduits — Live 5-Min Flow &amp; Utilization</div>
     <span id="networkTankBadge" class="mini-badge green">NETWORK: CONDUIT CLEAR</span>
   </div>
   <div id="tankCardsGrid" class="tank-cards-grid"></div>
@@ -383,8 +383,8 @@ function initSelectors() {{
     oSel.add(new Option(n, n));
     dSel.add(new Option(n, n));
   }});
-  oSel.value = "Station A";
-  dSel.value = "Midtown M";
+  oSel.value = SIM.default_origin || nodeNames[0];
+  dSel.value = SIM.default_destination || nodeNames[1];
   document.getElementById("topScenario").textContent = SIM.scenario;
   document.getElementById("timeScrubber").max = SIM.frames.length - 1;
 }}
@@ -670,7 +670,7 @@ function updatePanels() {{
 
   // Forecast & Radar
   document.getElementById("fcRange").textContent = frame.depth_range_str;
-  document.getElementById("fcMlConf").textContent = frame.ml_confidence_pct.toFixed(1) + "% conf";
+  document.getElementById("fcMlConf").textContent = frame.ml_confidence_pct.toFixed(1) + "% agree";
   document.getElementById("radSpeed").textContent = `${{SIM.config.storm_speed_kmh}} km/h (${{SIM.config.storm_dir_label}})`;
   document.getElementById("radPeak").textContent = frame.peak_rain_mm_hr.toFixed(1) + " mm/h";
   document.getElementById("radGrowth").textContent = `${{frame.convective_growth_mm_h2 >= 0 ? "+" : ""}}${{frame.convective_growth_mm_h2.toFixed(1)}} mm/h²`;
@@ -695,8 +695,11 @@ function updatePanels() {{
 
   if (currentRoute.closed.length > 0) {{
     cBox.style.display = "block";
+    cBox.style.background = "rgba(239,68,68,0.08)";
+    cBox.style.borderColor = "rgba(239,68,68,0.3)";
+    cBox.style.color = "#fecaca";
     cBox.textContent = `CLOSED ROADS (>${{currentRoute.limit}} cm): ` +
-      currentRoute.closed.map(c => `${{c.road}} (${{c.depth}} cm)`).join(", ");
+    currentRoute.closed.map(c => `${{c.road}} (${{c.depth}} cm)`).join(", ");
   }} else {{
     cBox.style.display = "block";
     cBox.style.background = "rgba(34,197,94,0.08)";
@@ -728,9 +731,9 @@ function updatePanels() {{
         <div class="tank-gauge-col"><div class="tank-gauge-water" style="height:${{Math.min(100, t.utilization_pct)}}%;background:${{barCol}}"></div></div>
         <div class="tank-meta">
           <h5><span>${{t.id}} • ${{t.name}}</span><span class="mini-badge ${{badgeCls}}">${{t.status}}</span></h5>
-          <div>Fill: <b>${{t.vol_m3}} / ${{t.capacity_m3}} m³ (${{t.utilization_pct}}%)</b></div>
+          <div>5-Min Vol: <b>${{t.vol_m3}} / ${{t.capacity_m3}} m³ (${{t.utilization_pct}}%)</b></div>
           <div>Inflow: <b>${{t.inflow_ls}} L/s</b> • Outflow: <b>${{t.outflow_ls}} L/s</b></div>
-          <div>Spill: <b>${{t.spill_ls}} L/s</b> • Stage: <b>${{t.stage_cm}} cm</b></div>
+          <div>Spill: <b>${{t.spill_ls}} L/s</b> • Node Depth: <b>${{t.stage_cm}} cm</b></div>
         </div>
       </div>`;
   }});
@@ -750,7 +753,8 @@ function updatePanels() {{
   const sBody = document.getElementById("stationsBody");
   sBody.innerHTML = frame.stations.map(s => {{
     const lvl = getEffectiveDepth(s.row, s.col, frame);
-    return `<tr><td>${{s.id}}</td><td>${{s.name}}</td><td>${{lvl.toFixed(1)}} cm</td><td style="color:#4ade80">${{s.health}}</td><td>${{s.drift_cm >= 0 ? "+" : ""}}${{s.drift_cm}} cm</td></tr>`;
+    const hCol = s.health === "FALLBACK" ? "#fbbf24" : "#4ade80";
+    return `<tr><td>${{s.id}}</td><td>${{s.name}}</td><td>${{lvl.toFixed(1)}} cm</td><td style="color:${{hCol}}">${{s.health}}</td><td>${{s.drift_cm >= 0 ? "+" : ""}}${{s.drift_cm}} cm</td></tr>`;
   }}).join("");
 }}
 
@@ -835,10 +839,10 @@ canvas.addEventListener("mousemove", (ev) => {{
     <h4>Grid ${{cellId}} (R${{r}}, C${{c}})</h4>
     <div class="tt-row"><span>Elevation:</span><b>${{SIM.dem[r][c].toFixed(1)}} m</b></div>
     <div class="tt-row"><span>Water Depth:</span><b>${{depth.toFixed(1)}} cm</b></div>
-    <div class="tt-row"><span>Model Depth:</span><b>${{modelD.toFixed(1)}} cm</b></div>
-    <div class="tt-row"><span>Correction:</span><b>${{corr >= 0 ? "+" : ""}}${{corr.toFixed(2)}} cm</b></div>
+    <div class="tt-row"><span>XGBoost Depth:</span><b>${{modelD.toFixed(1)}} cm</b></div>
+    <div class="tt-row"><span>XGB − Physics:</span><b>${{corr >= 0 ? "+" : ""}}${{corr.toFixed(2)}} cm</b></div>
     <div class="tt-row"><span>Risk State:</span><b style="color:${{rm.text}}">${{rm.state}}</b></div>
-    <div class="tt-row"><span>ML Accuracy:</span><b>${{frame.ml_confidence_pct.toFixed(0)}}%</b></div>
+    <div class="tt-row"><span>XGB Agreement:</span><b>${{frame.ml_confidence_pct.toFixed(0)}}%</b></div>
   `;
   tooltip.style.display = "block";
   tooltip.style.left = Math.min(rect.width - 190, Math.max(8, ev.clientX - rect.left + 12)) + "px";

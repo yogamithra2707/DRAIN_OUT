@@ -141,4 +141,4 @@ def build_velachery_graph(output_dir: Path) -> None:
 
 
 if __name__ == "__main__":
-    build_velachery_graph(Path("data"))
+    build_velachery_graph(Path(__file__).resolve().parent.parent / "data")
