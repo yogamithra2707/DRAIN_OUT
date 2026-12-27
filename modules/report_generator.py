@@ -41,8 +41,8 @@ def generate_advisory_docx(
     sim_data: Dict[str, Any],
     frame_idx: int = 0,
     route_override: Dict[str, Any] = None,
-    origin: str = "Station A",
-    destination: str = "Midtown M",
+    origin: str = "Phoenix Marketcity",
+    destination: str = "Kaiveli Junction",
     vehicle: str = "Car",
 ) -> bytes:
     """Build a 6-section .docx Flood Intelligence & Emergency Response Advisory Report."""
@@ -63,7 +63,7 @@ def generate_advisory_docx(
     # Header Title
     kicker = doc.add_paragraph()
     kicker.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    kr = kicker.add_run("DRAIN OUT • URBAN HYDROLOGICAL & DRAINAGE CONTROL (SIH26085 • TECH SPRINTS)")
+    kr = kicker.add_run("DRAIN OUT • URBAN HYDROLOGICAL & DRAINAGE CONTROL (MH26-12 • TEAM HYDROSYNC)")
     kr.bold = True
     kr.font.size = Pt(9.5)
     kr.font.color.rgb = RGBColor(0x0E, 0x74, 0x90)
@@ -89,13 +89,13 @@ def generate_advisory_docx(
     doc.add_heading(f"1. Live Operational Snapshot at t = +{t_min} min", level=2)
     doc.add_paragraph(
         f"At forecast time +{t_min} min, catchment-mean rainfall intensity is {frame['mean_rain_mm_hr']:.1f} mm/hr "
-        f"(peak cell {frame['peak_rain_mm_hr']:.1f} mm/hr). Peak surface water depth across the 10×10 urban grid is "
-        f"{frame['max_depth_cm']:.1f} cm (range {frame['depth_range_str']}), with physics-ML nowcast confidence at "
+        f"(peak cell {frame['peak_rain_mm_hr']:.1f} mm/hr). Peak surface water depth across the 10×10 Velachery grid (IDW-projected from the 30-node DAG) is "
+        f"{frame['max_depth_cm']:.1f} cm (range {frame['depth_range_str']}), with XGBoost-vs.-physics agreement at "
         f"{frame['ml_confidence_pct']:.1f}%."
     )
     _add_table(
         doc,
-        ["Mean Rainfall", "Peak Grid Depth", "ML Nowcast Confidence", "System State"],
+        ["Mean Rainfall", "Peak Grid Depth", "XGB Agreement", "System State"],
         [[
             f"{frame['mean_rain_mm_hr']:.1f} mm/hr",
             f"{frame['max_depth_cm']:.1f} cm",
@@ -130,15 +130,15 @@ def generate_advisory_docx(
         [s["id"], s["name"], f"{s['water_cm']:.1f} cm", s["health"], f"{s['drift_cm']:+.1f} cm"]
         for s in frame["stations"]
     ]
-    _add_table(doc, ["Station ID", "Catchment Location", "Water Level", "Health Status", "Calibration Bias"], stn_rows)
+    _add_table(doc, ["Node ID", "Velachery Junction", "Physics Depth", "Data Source", "XGB − Physics"], stn_rows)
 
     # Section 5
     doc.add_heading("5. Hydrological Water Balance Invariant Accounting", level=2)
     doc.add_paragraph(
         f"• Cumulative Rainwater Inflow: {wb['rain_inflow_m3']:.2f} m³\n"
         f"• Surface Water Storage Volume: {wb['surface_change_m3']:.2f} m³\n"
-        f"• Underground Drain Tank Storage: {wb['drain_storage_m3']:.2f} m³\n"
-        f"• Cumulative Conduit Outflow: {wb['conduit_outflow_m3']:.2f} m³\n"
+        f"• Subsurface Retention (N/A): {wb['drain_storage_m3']:.2f} m³\n"
+        f"• Cumulative Outfall Discharge: {wb['conduit_outflow_m3']:.2f} m³\n"
         f"• Mass Balance Residual Error: {wb['residual_m3']:.2f} m³ (CONSERVATION VERIFIED)"
     )
 
@@ -150,13 +150,13 @@ def generate_advisory_docx(
             f"+{f['t_min']} min",
             f"{f['mean_rain_mm_hr']:.1f} mm/hr",
             f"{f['max_depth_cm']:.1f} cm",
-            f"{f['water_balance']['drain_storage_m3']:.1f} m³",
+            f"{f['water_balance']['surface_change_m3']:.1f} m³",
             f"{len(f['route']['closed_roads'])} closed",
             f["op_status"],
         ])
     _add_table(
         doc,
-        ["Time", "Mean Rain", "Peak Depth", "Tank Storage", "Road Closures", "Operating Status"],
+        ["Time", "Mean Rain", "Peak Depth", "Surface Ponding", "Road Closures", "Operating Status"],
         prog_rows,
     )
 

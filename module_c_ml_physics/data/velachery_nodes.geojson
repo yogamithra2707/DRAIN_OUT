@@ -1,0 +1,605 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2145,
+          12.9945
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N01",
+        "name": "Guindy Race Course Rd South",
+        "elevation_m": 13.8,
+        "catchment_area_m2": 32000,
+        "runoff_coeff_c": 0.85,
+        "surface_storage_area_m2": 6600,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2168,
+          12.9912
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N02",
+        "name": "Phoenix Marketcity Entrance",
+        "elevation_m": 12.9,
+        "catchment_area_m2": 38000,
+        "runoff_coeff_c": 0.9,
+        "surface_storage_area_m2": 7800,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2215,
+          12.993
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N03",
+        "name": "Velachery Main Rd - Guru Nanak",
+        "elevation_m": 12.6,
+        "catchment_area_m2": 34000,
+        "runoff_coeff_c": 0.84,
+        "surface_storage_area_m2": 7200,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2125,
+          12.9895
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N04",
+        "name": "Five Furlong Rd Junction",
+        "elevation_m": 12.4,
+        "catchment_area_m2": 30000,
+        "runoff_coeff_c": 0.82,
+        "surface_storage_area_m2": 6300,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2185,
+          12.9882
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N05",
+        "name": "Checkpost / Velachery Bypass N",
+        "elevation_m": 11.8,
+        "catchment_area_m2": 40000,
+        "runoff_coeff_c": 0.88,
+        "surface_storage_area_m2": 8400,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2248,
+          12.9875
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N06",
+        "name": "Dhandeeswaram Nagar North",
+        "elevation_m": 11.2,
+        "catchment_area_m2": 31000,
+        "runoff_coeff_c": 0.8,
+        "surface_storage_area_m2": 6900,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2295,
+          12.986
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N07",
+        "name": "Taramani Link Rd West",
+        "elevation_m": 10.6,
+        "catchment_area_m2": 35000,
+        "runoff_coeff_c": 0.83,
+        "surface_storage_area_m2": 7500,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2152,
+          12.9852
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N08",
+        "name": "100ft Bypass Rd - North",
+        "elevation_m": 11.0,
+        "catchment_area_m2": 36000,
+        "runoff_coeff_c": 0.86,
+        "surface_storage_area_m2": 7200,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2182,
+          12.9815
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N09",
+        "name": "Vijayanagar Bus Stand",
+        "elevation_m": 9.6,
+        "catchment_area_m2": 45000,
+        "runoff_coeff_c": 0.92,
+        "surface_storage_area_m2": 9000,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2228,
+          12.9822
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N10",
+        "name": "Velachery Main Rd - Central",
+        "elevation_m": 9.8,
+        "catchment_area_m2": 37000,
+        "runoff_coeff_c": 0.87,
+        "surface_storage_area_m2": 7500,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2278,
+          12.9818
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N11",
+        "name": "Baby Nagar Main Rd",
+        "elevation_m": 9.2,
+        "catchment_area_m2": 33000,
+        "runoff_coeff_c": 0.81,
+        "surface_storage_area_m2": 6600,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2332,
+          12.9805
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N12",
+        "name": "Taramani Link Rd - TCS",
+        "elevation_m": 8.9,
+        "catchment_area_m2": 42000,
+        "runoff_coeff_c": 0.88,
+        "surface_storage_area_m2": 8100,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2145,
+          12.979
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N13",
+        "name": "100ft Bypass Rd - Central",
+        "elevation_m": 9.4,
+        "catchment_area_m2": 38000,
+        "runoff_coeff_c": 0.86,
+        "surface_storage_area_m2": 7500,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2195,
+          12.9778
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N14",
+        "name": "VGP Selva Nagar",
+        "elevation_m": 8.5,
+        "catchment_area_m2": 36000,
+        "runoff_coeff_c": 0.85,
+        "surface_storage_area_m2": 7200,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2245,
+          12.9782
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N15",
+        "name": "AGS Colony North",
+        "elevation_m": 8.4,
+        "catchment_area_m2": 34000,
+        "runoff_coeff_c": 0.82,
+        "surface_storage_area_m2": 6900,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2292,
+          12.9765
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N16",
+        "name": "Periyar Nagar Velachery",
+        "elevation_m": 7.9,
+        "catchment_area_m2": 32000,
+        "runoff_coeff_c": 0.8,
+        "surface_storage_area_m2": 6600,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2335,
+          12.9752
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N17",
+        "name": "Velachery MRTS Station Rd",
+        "elevation_m": 7.6,
+        "catchment_area_m2": 41000,
+        "runoff_coeff_c": 0.87,
+        "surface_storage_area_m2": 8400,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2155,
+          12.9742
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N18",
+        "name": "100ft Bypass Rd - South",
+        "elevation_m": 8.0,
+        "catchment_area_m2": 39000,
+        "runoff_coeff_c": 0.88,
+        "surface_storage_area_m2": 7800,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2115,
+          12.973
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N19",
+        "name": "Ram Nagar North",
+        "elevation_m": 7.8,
+        "catchment_area_m2": 35000,
+        "runoff_coeff_c": 0.81,
+        "surface_storage_area_m2": 7200,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2192,
+          12.9722
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N20",
+        "name": "Kaiveli Junction",
+        "elevation_m": 7.1,
+        "catchment_area_m2": 44000,
+        "runoff_coeff_c": 0.9,
+        "surface_storage_area_m2": 8700,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2248,
+          12.9728
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N21",
+        "name": "AGS Colony South",
+        "elevation_m": 7.2,
+        "catchment_area_m2": 33000,
+        "runoff_coeff_c": 0.83,
+        "surface_storage_area_m2": 6600,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2298,
+          12.9715
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N22",
+        "name": "Bharathi Nagar",
+        "elevation_m": 6.8,
+        "catchment_area_m2": 31000,
+        "runoff_coeff_c": 0.8,
+        "surface_storage_area_m2": 6300,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2145,
+          12.9702
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N23",
+        "name": "Velachery Lake North Bund",
+        "elevation_m": 6.4,
+        "catchment_area_m2": 28000,
+        "runoff_coeff_c": 0.72,
+        "surface_storage_area_m2": 7800,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2118,
+          12.9685
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N24",
+        "name": "Ram Nagar South (Low Pocket)",
+        "elevation_m": 6.1,
+        "catchment_area_m2": 36000,
+        "runoff_coeff_c": 0.84,
+        "surface_storage_area_m2": 6900,
+        "is_outfall": false,
+        "data_source": "terrain_fallback"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2198,
+          12.9675
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N25",
+        "name": "Velachery Main Rd - Pallikaranai Entry",
+        "elevation_m": 6.0,
+        "catchment_area_m2": 42000,
+        "runoff_coeff_c": 0.89,
+        "surface_storage_area_m2": 8400,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2255,
+          12.9678
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N26",
+        "name": "Kamakoti Nagar East",
+        "elevation_m": 5.9,
+        "catchment_area_m2": 35000,
+        "runoff_coeff_c": 0.82,
+        "surface_storage_area_m2": 6900,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2315,
+          12.9672
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N27",
+        "name": "MRTS South Feeder Canal",
+        "elevation_m": 5.8,
+        "catchment_area_m2": 34000,
+        "runoff_coeff_c": 0.78,
+        "surface_storage_area_m2": 7500,
+        "is_outfall": false,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2142,
+          12.966
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N28",
+        "name": "Velachery Lake Outfall",
+        "elevation_m": 4.8,
+        "catchment_area_m2": 20000,
+        "runoff_coeff_c": 0.65,
+        "surface_storage_area_m2": 15000,
+        "is_outfall": true,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205,
+          12.9625
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N29",
+        "name": "Pallikaranai Marsh Outfall W",
+        "elevation_m": 4.5,
+        "catchment_area_m2": 22000,
+        "runoff_coeff_c": 0.65,
+        "surface_storage_area_m2": 18000,
+        "is_outfall": true,
+        "data_source": "drain_map"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2295,
+          12.9628
+        ]
+      },
+      "properties": {
+        "node_id": "VEL_N30",
+        "name": "Pallikaranai Marsh Outfall E",
+        "elevation_m": 4.4,
+        "catchment_area_m2": 22000,
+        "runoff_coeff_c": 0.65,
+        "surface_storage_area_m2": 18000,
+        "is_outfall": true,
+        "data_source": "drain_map"
+      }
+    }
+  ]
+}

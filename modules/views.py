@@ -1,4 +1,4 @@
-"""Modular Streamlit views for all 7 DRAIN OUT municipal dashboard pages."""
+"""Modular Streamlit views for all 8 DRAIN OUT municipal dashboard pages."""
 
 import streamlit as st
 import pandas as pd
@@ -7,6 +7,12 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from streamlit_folium import st_folium
 
+from modules.velachery_engine import (
+    get_velachery_nodes_and_edges,
+    run_velachery_analysis,
+    build_shap_waterfall_figure,
+    build_shap_top_features_figure,
+)
 from modules.config import ZONES, RISK_COLORS
 from modules.data_simulator import (
     generate_monitoring_data,
@@ -40,24 +46,52 @@ from modules.report_generator import generate_advisory_docx
 
 
 @st.cache_data(show_spinner=False)
-def _cached_catchment_sim(scenario_name: str) -> dict:
-    return simulate_catchment_timeline(scenario_name)
+def _cached_catchment_sim(
+    scenario_name: str,
+    blocked_tuple: tuple,
+    blockage_pct: int,
+) -> dict:
+    blockages = {eid: blockage_pct / 100.0 for eid in blocked_tuple}
+    return simulate_catchment_timeline(scenario_name, edge_blockages=blockages)
 
 
 def render_catchment_grid_model() -> None:
-    """Interactive 10x10 Catchment Grid, Street Routing, Playback, Tanks & DOCX Advisory Model."""
-    c1, c2, c3 = st.columns([1.6, 1.1, 1.1])
+    """Velachery 30-node physics + XGBoost engine projected onto the 10x10 command-centre grid."""
+    edge_meta = get_velachery_nodes_and_edges()["edges"]
+    edge_labels = {
+        f"{e['edge_id']} ({e['from_node']} → {e['to_node']}, Ø{e['diameter_m']}m)": e["edge_id"]
+        for e in edge_meta
+    }
+
+    c1, c2, c3, c4 = st.columns([1.4, 1.3, 0.75, 1.0])
     with c1:
         scenario_name = st.selectbox(
-            "Storm Scenario",
+            "Velachery Storm Scenario",
             list(STORM_SCENARIOS.keys()),
             index=0,
         )
-    sim_data = _cached_catchment_sim(scenario_name)
-
     with c2:
+        sel_labels = st.multiselect(
+            "Blocked Conduits (e.g. VEL_E14)",
+            list(edge_labels.keys()),
+            default=[],
+        )
+        blocked_tuple = tuple(sorted(edge_labels[lbl] for lbl in sel_labels))
+    with c3:
+        blockage_pct = st.slider(
+            "Block %",
+            10,
+            95,
+            85,
+            step=5,
+            disabled=not sel_labels,
+        )
+
+    sim_data = _cached_catchment_sim(scenario_name, blocked_tuple, blockage_pct)
+
+    with c4:
         report_min = st.selectbox(
-            "Report Snapshot Time",
+            "Report Time",
             [f"+{t} min" for t in sim_data["times_min"][::6]],
             index=2,
             help="Selects the timestamp exported inside the downloadable Word (.docx) advisory report.",
@@ -65,24 +99,35 @@ def render_catchment_grid_model() -> None:
         rep_t = int(report_min.replace("+", "").replace(" min", ""))
         rep_idx = sim_data["times_min"].index(rep_t)
 
-    with c3:
-        st.write("")
+    btn_col, note_col = st.columns([1.1, 3.0])
+    with btn_col:
         try:
-            docx_bytes = generate_advisory_docx(sim_data, frame_idx=rep_idx)
+            docx_bytes = generate_advisory_docx(
+                sim_data,
+                frame_idx=rep_idx,
+                origin="Phoenix Marketcity",
+                destination="Kaiveli Junction",
+                vehicle="Car",
+            )
             safe_slug = scenario_name.lower().replace(" ", "_").replace("(", "").replace(")", "")
             st.download_button(
-                "📄 Download Report (.docx)",
+                "📄 Download Velachery Report (.docx)",
                 data=docx_bytes,
-                file_name=f"DRAIN_OUT_Advisory_{safe_slug}_t{rep_t}m.docx",
+                file_name=f"DRAIN_OUT_Velachery_{safe_slug}_t{rep_t}m.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 width="stretch",
             )
         except Exception as exc:
             st.error(f"Report generation failed: {exc}")
+    with note_col:
+        st.caption(
+            "Simulated storm forcing (no live field sensors) • 30-node Velachery Rational/Manning physics "
+            "+ batched XGBoost depth surrogate projected via IDW. Click canvas cells for quick local routing "
+            "checks; use Blocked Conduits above for full downstream hydraulic propagation. (XGBoost predicts "
+            "steady-storm depth, so it diverges from receding ponded water after rain tapers off.)"
+        )
 
-    render_simulated_notice(compact=True)
     render_command_centre_html(sim_data, height=1060)
-
 
 def _render_kpi_strip(
     rainfall: float,
@@ -461,7 +506,182 @@ def render_flood_prediction(
         st.plotly_chart(fig_imp, width="stretch")
 
     st.dataframe(fc_df, width="stretch", hide_index=True)
+    _render_velachery_explainable_twin(rainfall)
 
+def _render_velachery_explainable_twin(rainfall: float) -> None:
+    """30-Node Velachery Physics + XGBoost + TreeSHAP Explainable AI Panel."""
+    import folium
+
+    st.markdown("---")
+    st.subheader("3. Velachery 30-Node Digital Twin (Physics + XGBoost + TreeSHAP)")
+    st.caption(
+        "Real 30-junction, 39-conduit Velachery drainage DAG • Street thresholds: "
+        "LOW (<10 cm), MEDIUM (10–25 cm), HIGH (≥25 cm vehicle-impassable) • "
+        "Dashed markers = terrain_fallback nodes."
+    )
+
+    graph_meta = get_velachery_nodes_and_edges()
+    nodes_list = graph_meta["nodes"]
+    edges_list = graph_meta["edges"]
+
+    node_label_map = {
+        f"{n['node_id']} — {n['name']}"
+        + (" [terrain_fallback]" if n.get("data_source") == "terrain_fallback" else ""): n["node_id"]
+        for n in nodes_list
+    }
+    edge_label_map = {
+        f"{e['edge_id']} ({e['from_node']} → {e['to_node']}, Ø{e['diameter_m']}m)": e["edge_id"]
+        for e in edges_list
+    }
+
+    default_node_idx = next(
+        (i for i, k in enumerate(node_label_map.keys()) if k.startswith("VEL_N09")), 0
+    )
+    default_edge_label = next(
+        (k for k in edge_label_map.keys() if k.startswith("VEL_E14")),
+        list(edge_label_map.keys())[0],
+    )
+
+    c1, c2, c3, c4 = st.columns([1.4, 1.4, 0.9, 1.1])
+    with c1:
+        selected_node_label = st.selectbox(
+            "Inspect Velachery Junction (SHAP)",
+            list(node_label_map.keys()),
+            index=default_node_idx,
+        )
+        selected_node_id = node_label_map[selected_node_label]
+    with c2:
+        blocked_edge_labels = st.multiselect(
+            "Simulate Blocked Conduits",
+            list(edge_label_map.keys()),
+            default=[default_edge_label],
+        )
+        blocked_ids = [edge_label_map[lbl] for lbl in blocked_edge_labels]
+    with c3:
+        blockage_pct = st.slider("Blockage (%)", 10, 95, 85, step=5)
+    with c4:
+        clear_intervention = st.checkbox(
+            "What-If: Clear Blocked Pipes",
+            value=False,
+            help="Simulates emergency desilting/clearing of the selected blocked conduits.",
+        )
+
+    active_blockages = {eid: blockage_pct / 100.0 for eid in blocked_ids}
+    baseline_analysis = run_velachery_analysis(
+        rainfall_mm_hr=float(rainfall),
+        duration_min=60,
+        edge_blockages=active_blockages,
+        cleared_edge_ids=None,
+        explain_node_id=selected_node_id,
+    )
+
+    effective_blockages = {} if clear_intervention else active_blockages
+    if clear_intervention:
+        active_analysis = run_velachery_analysis(
+            rainfall_mm_hr=float(rainfall),
+            duration_min=60,
+            edge_blockages={},
+            cleared_edge_ids=None,
+            explain_node_id=selected_node_id,
+        )
+    else:
+        active_analysis = baseline_analysis
+
+    shap_exp = active_analysis["shap"]
+    phys_nodes = active_analysis["physics"].get("nodes", {})
+    ml_nodes = {n["node_id"]: n for n in active_analysis["ml"].get("nodes", [])}
+
+    high_count = sum(
+        1 for v in phys_nodes.values() if float(v.get("peak_depth_cm", 0.0)) >= 25.0
+    )
+    med_count = sum(
+        1 for v in phys_nodes.values() if 10.0 <= float(v.get("peak_depth_cm", 0.0)) < 25.0
+    )
+    baseline_depth = baseline_analysis["shap"]["predicted_depth_cm"]
+    current_depth = shap_exp["predicted_depth_cm"]
+    depth_delta = round(current_depth - baseline_depth, 2)
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric(
+        f"{selected_node_id} XGBoost Depth",
+        f"{current_depth:.1f} cm",
+        f"{depth_delta:+.1f} cm after clearing" if clear_intervention else shap_exp["risk_level"],
+        delta_color="inverse" if clear_intervention else "off",
+    )
+    k2.metric("SHAP Baseline Avg", f"{shap_exp['base_depth_cm']:.1f} cm")
+    k3.metric("HIGH Risk Nodes (≥25 cm)", f"{high_count} / {len(nodes_list)}")
+    k4.metric("MEDIUM Risk Nodes (10–25 cm)", f"{med_count} / {len(nodes_list)}")
+
+    # Interactive TreeSHAP Plotly Charts
+    ch_left, ch_right = st.columns(2)
+    with ch_left:
+        st.plotly_chart(build_shap_waterfall_figure(shap_exp), width="stretch")
+    with ch_right:
+        st.plotly_chart(build_shap_top_features_figure(shap_exp, top_n=8), width="stretch")
+
+    # 30-Node Velachery GIS Map + Node Table
+    map_col, tbl_col = st.columns([1.25, 1.0])
+    with map_col:
+        st.markdown("**Velachery 30-Node Micro-Drainage Map**")
+        vmap = folium.Map(location=[12.9795, 80.2210], zoom_start=14, tiles="CartoDB dark_matter")
+        node_coords = {n["node_id"]: (n["lat"], n["lon"]) for n in nodes_list}
+
+        for edge in edges_list:
+            u, v = edge["from_node"], edge["to_node"]
+            if u in node_coords and v in node_coords:
+                is_blk = edge["edge_id"] in effective_blockages
+                folium.PolyLine(
+                    locations=[node_coords[u], node_coords[v]],
+                    color="#ef4444" if is_blk else "#38bdf8",
+                    weight=4 if is_blk else 2,
+                    opacity=0.9 if is_blk else 0.55,
+                    tooltip=f"{edge['edge_id']}: {u} → {v}" + (" [BLOCKED]" if is_blk else ""),
+                ).add_to(vmap)
+
+        table_rows = []
+        for n in nodes_list:
+            nid = n["node_id"]
+            pinfo = phys_nodes.get(nid, {})
+            minfo = ml_nodes.get(nid, {})
+            depth = float(pinfo.get("peak_depth_cm", 0.0))
+            xgb_depth = float(minfo.get("predicted_depth_cm", depth))
+            rlevel = "HIGH" if depth >= 25.0 else "MEDIUM" if depth >= 10.0 else "LOW"
+            color = "#ef4444" if rlevel == "HIGH" else "#f59e0b" if rlevel == "MEDIUM" else "#22c55e"
+            is_fallback = n.get("data_source") == "terrain_fallback"
+
+            marker_kwargs = dict(
+                location=[n["lat"], n["lon"]],
+                radius=8 if nid == selected_node_id else 6,
+                color="#ffffff" if nid == selected_node_id else ("#cbd5e1" if is_fallback else color),
+                weight=2.5 if (nid == selected_node_id or is_fallback) else 2,
+                fill=True,
+                fill_color=color,
+                fill_opacity=0.88,
+                tooltip=(
+                    f"{nid} ({n['name']}): Physics {depth:.1f} cm | XGBoost {xgb_depth:.1f} cm [{rlevel}]"
+                    + (" • terrain_fallback" if is_fallback else "")
+                ),
+            )
+            if is_fallback:
+                marker_kwargs["dash_array"] = "4, 4"
+
+            folium.CircleMarker(**marker_kwargs).add_to(vmap)
+
+            table_rows.append({
+                "Node": nid,
+                "Junction": n["name"],
+                "Physics (cm)": round(depth, 1),
+                "XGBoost (cm)": round(xgb_depth, 1),
+                "Risk": rlevel,
+                "Source": n.get("data_source", "drain_map"),
+            })
+
+        st_folium(vmap, use_container_width=True, height=360, returned_objects=[])
+
+    with tbl_col:
+        st.markdown("**Top Inundated Velachery Junctions**")
+        vel_df = pd.DataFrame(table_rows).sort_values("Physics (cm)", ascending=False)
+        st.dataframe(vel_df, width="stretch", height=360, hide_index=True)
 
 def render_drainage_network(
     zone: str,
@@ -806,5 +1026,5 @@ def render_alert_centre(
             data=filtered_df.to_csv(index=False).encode("utf-8"),
             file_name="drain_out_simulated_alerts.csv",
             mime="text/csv",
-            use_container_width=True,
+            width="stretch"
         )

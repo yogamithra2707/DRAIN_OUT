@@ -1,4 +1,4 @@
-"""DRAIN OUT — Urban Flood Nowcasting & Drainage Intelligence Dashboard (SIH26085)."""
+"""DRAIN OUT — Urban Flood Nowcasting & Drainage Intelligence Dashboard (Maatram HackForge MH26-12)."""
 
 import streamlit as st
 
@@ -19,7 +19,7 @@ from modules.views import (
 
 
 st.set_page_config(
-    page_title="DRAIN OUT | Urban Flood Nowcasting (SIH26085)",
+    page_title="DRAIN OUT | Urban Flood Nowcasting (Team HydroSync)",
     page_icon="🌧️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -53,7 +53,7 @@ def _apply_preset_if_changed(preset_name: str) -> None:
 
 with st.sidebar:
     st.markdown(f"## 🌧️ {APP_TITLE}")
-    st.caption("SIH26085 • TECH SPRINTS • Municipal Command")
+    st.caption("Maatram HackForge (MH26-12) • Team HydroSync • Municipal Command")
 
     selected_page = st.radio(
         "Dashboard Navigation",
@@ -111,6 +111,6 @@ except Exception as exc:
 
 st.divider()
 st.caption(
-    "DRAIN OUT (TECH SPRINTS) is an educational software prototype. "
-    "All telemetry, GIS locations, and ML/heuristic risk scores are simulated demonstrations—not validated operational flood warnings."
+    "DRAIN OUT (Team HydroSync • Maatram HackForge MH26-12) combines a calibrated 30-node Velachery "
+    "physics + XGBoost digital twin with city-wide scenario simulations."
 )

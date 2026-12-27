@@ -92,7 +92,7 @@ def render_page_header(page_title: str, subtitle: str, risk_label: str, risk_sco
         <div class="drain-header-bar">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div>
-                    <span class="drain-badge">SIH26085 • TECH SPRINTS • SIMULATED TELEMETRY</span>
+                    <span class="drain-badge">MH26-12 • TEAM HYDROSYNC • DRAIN OUT COMMAND</span>
                     <h2 style="margin:6px 0 2px 0;color:#edf4ff;">{page_title}</h2>
                     <div style="color:#9fb3d1;font-size:0.9rem;">{subtitle}</div>
                 </div>
